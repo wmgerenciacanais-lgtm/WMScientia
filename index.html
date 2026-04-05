@@ -184,6 +184,34 @@ textarea{resize:vertical;line-height:1.6;}
 .priority-Urgente{color:#F87171;background:rgba(248,113,113,.12);}
 .priority-Normal{color:#94A3B8;background:rgba(148,163,184,.12);}
 .spinner-sm{width:14px;height:14px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--cream);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;}
+.clock-widget{
+  display:flex;align-items:center;gap:12px;
+  background:rgba(10,30,46,.6);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:6px 14px;
+  flex-shrink:0;
+}
+.clock-time{
+  font-family:"Cormorant Garamond",serif;
+  font-size:1.25rem;font-weight:600;
+  color:var(--cream);letter-spacing:.04em;
+  line-height:1;
+}
+.clock-time .clock-seconds{
+  font-size:.85rem;color:var(--steel);
+  font-weight:400;
+}
+.clock-date{
+  font-size:.67rem;color:var(--muted);
+  text-align:right;line-height:1.4;
+  font-weight:500;letter-spacing:.03em;
+}
+.clock-sep{
+  width:1px;height:28px;
+  background:var(--border);
+  flex-shrink:0;
+}
 @keyframes spin{to{transform:rotate(360deg);}}
 .mt-10{margin-top:10px;} .mt-16{margin-top:16px;} .mt-20{margin-top:20px;}
 .text-muted{color:var(--muted);font-size:.78rem;}
@@ -262,6 +290,13 @@ textarea{resize:vertical;line-height:1.6;}
   <div class="main">
     <div class="topbar">
       <span class="topbar-bc" id="topbar-bc">Dashboard</span>
+      <div id="clock-widget" class="clock-widget">
+        <div>
+          <div class="clock-time" id="clock-time">00:00<span class="clock-seconds">:00</span></div>
+        </div>
+        <div class="clock-sep"></div>
+        <div class="clock-date" id="clock-date">—<br/>—</div>
+      </div>
       <div class="topbar-right" id="topbar-right"></div>
     </div>
     <div class="content">
@@ -1063,6 +1098,25 @@ function toast(msg,type='ok') {
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function fmtDate(d) { if(!d) return '—'; return new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'}); }
 function fmtSize(b) { if(!b) return '—'; if(b<1024) return b+'B'; if(b<1048576) return (b/1024).toFixed(1)+'KB'; return (b/1048576).toFixed(1)+'MB'; }
+
+// ── RELÓGIO ───────────────────────────────────────────────────────────────────
+function updateClock() {
+  const now  = new Date();
+  const h    = String(now.getHours()).padStart(2,'0');
+  const m    = String(now.getMinutes()).padStart(2,'0');
+  const s    = String(now.getSeconds()).padStart(2,'0');
+  const dias = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+  const meses= ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const diaSemana = dias[now.getDay()];
+  const dataStr   = `${String(now.getDate()).padStart(2,'0')} ${meses[now.getMonth()]} ${now.getFullYear()}`;
+
+  document.getElementById('clock-time').innerHTML =
+    `${h}:${m}<span class="clock-seconds">:${s}</span>`;
+  document.getElementById('clock-date').innerHTML =
+    `${diaSemana}<br/>${dataStr}`;
+}
+updateClock();
+setInterval(updateClock, 1000);
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
 (async()=>{
